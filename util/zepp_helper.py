@@ -1,3 +1,4 @@
+import os
 import json
 import re
 import time
@@ -242,6 +243,9 @@ def renew_login_token(login_token) -> (str | None, str | None):
 
 # 查询用户在华米云端绑定的手环/手表设备ID
 def get_user_device_id(app_token, userid) -> str | None:
+    _env_dev = os.environ.get("ZEPP_DEVICE_ID")
+    if _env_dev:
+        return _env_dev.replace(":", "").strip().upper()
     url = f"https://api-mifit-cn.huami.com/v1/device/binds.json?userid={userid}"
     headers = {
         "apptoken": app_token,
