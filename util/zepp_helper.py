@@ -248,8 +248,11 @@ def get_user_device_id(app_token, userid) -> str | None:
         "User-Agent": "MiFit6.14.0 (M2007J1SC; Android 12; Density/2.75)"
     }
     try:
-        resp = requests.get(url, headers=headers, timeout=5).json()
+        r = requests.get(url, headers=headers, timeout=10)
+        print(f"binds http={r.status_code} len={len(r.text)} head={r.text[:200]}")
+        resp = r.json()
         items = resp.get("items", [])
+        print("binds items=%d summary=%s" % (len(items), [(i.get('deviceType'), i.get('productName')) for i in items]))
         if items:
             # 1. 优先匹配 deviceType == 0 (手环/手表)
             for item in items:
@@ -264,10 +267,14 @@ def get_user_device_id(app_token, userid) -> str | None:
                     dev_id = item.get("deviceId") or item.get("mac")
                     if dev_id:
                         return str(dev_id).replace(":", "").upper()
+            # 3. 最后兜底：任一有设备 ID 的条目
+            for item in items:
+                dev_id = item.get("deviceId") or item.get("mac")
+                if dev_id:
+                    return str(dev_id).replace(":", "").upper()
     except Exception as e:
         print(f"查询设备列表异常: {e}")
     return None
-
 
 def post_fake_brand_data(step, app_token, userid, device_id=None):
     t = get_time()
