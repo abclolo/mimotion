@@ -32,6 +32,7 @@ jobs:
         env:
             CONFIG: ${{ secrets.CONFIG }}
             AES_KEY: ${{ secrets.AES_KEY }}
+            ZEPP_DEVICE_ID: ${{ vars.ZEPP_DEVICE_ID }}
             INPUT_STEPS: ${{ github.event.inputs.steps }}
         run: |
           pip3 install -r requirements.txt
