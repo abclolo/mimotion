@@ -1,9 +1,13 @@
 name: 刷步数
 
 on:
-  schedule:
-    - cron: '51 10,12,14 * * *'
   workflow_dispatch:
+    inputs:
+      steps:
+        description: '目标步数（例如 5821，直接生效，不做时间缩放）'
+        required: true
+        default: '5821'
+        type: string
 
 jobs:
   build:
@@ -28,8 +32,12 @@ jobs:
         env:
             CONFIG: ${{ secrets.CONFIG }}
             AES_KEY: ${{ secrets.AES_KEY }}
+            INPUT_STEPS: ${{ github.event.inputs.steps }}
         run: |
           pip3 install -r requirements.txt
+          if [ -n "$INPUT_STEPS" ]; then
+            export CONFIG=$(echo "$CONFIG" | jq -c --arg s "$INPUT_STEPS" '.MIN_STEP=$s | .MAX_STEP=$s | .FIXED_STEP="1"')
+          fi
           python3 main.py
 
       - name: persist tokens
